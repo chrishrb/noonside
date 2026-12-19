@@ -122,11 +122,8 @@ func (m *Module) Measurements(ctx context.Context, systemID uuid.UUID, points []
 		}
 		rejected := rejections{}
 		ms := make([]Measurement, 0, len(points))
-		type dayKey struct {
-			inv uuid.UUID
-			day time.Time
-		}
-		days := map[dayKey]*DailyEnergy{}
+		days := map[counterKey]*DailyEnergy{}
+		edays := map[counterKey][]timedEday{}
 		byInverter := map[uuid.UUID][]Point{}
 		// Minute data before the retention cutoff is not stored; it still
 		// counts for daily energy.
@@ -151,14 +148,14 @@ func (m *Module) Measurements(ctx context.Context, systemID uuid.UUID, points []
 			}
 			byInverter[id] = append(byInverter[id], p)
 
-			k := dayKey{id, localDay(p.Time)}
+			k := counterKey{id, localDay(p.Time)}
 			d, ok := days[k]
 			if !ok {
 				d = &DailyEnergy{InverterID: id, Day: k.day}
 				days[k] = d
 			}
-			if p.EdayWh != nil && *p.EdayWh > d.EnergyWh {
-				d.EnergyWh = *p.EdayWh
+			if p.EdayWh != nil {
+				edays[k] = append(edays[k], timedEday{p.Time, *p.EdayWh})
 			}
 			if p.PacW != nil && (d.PacMaxW == nil || *p.PacW > *d.PacMaxW) {
 				v := *p.PacW
@@ -167,6 +164,9 @@ func (m *Module) Measurements(ctx context.Context, systemID uuid.UUID, points []
 		}
 		if err := m.UpsertMeasurements(ctx, ms); err != nil {
 			return fmt.Errorf("upsert measurements: %w", err)
+		}
+		if err := m.counterDailyEnergy(ctx, loc, days, edays); err != nil {
+			return fmt.Errorf("daily energy: %w", err)
 		}
 		daily := make([]DailyEnergy, 0, len(days))
 		for _, d := range days {
