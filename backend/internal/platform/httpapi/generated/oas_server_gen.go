@@ -196,6 +196,31 @@ type Handler interface {
 	//
 	// GET /systems/{systemId}/days/{day}/energy
 	GetDayEnergy(ctx context.Context, params GetDayEnergyParams) (*DayEnergyDetail, error)
+	// GetDebugDays implements getDebugDays operation.
+	//
+	// Superadmin only. Read-only. Per inverter and local day in [from, to] (inclusive, at most 400 days):
+	// the imported daily energy, its manual correction, what the minute data says (max eday, ∫pac dt)
+	// and ingest rejections, with `flags` for suspicious days. `months` are the monthly sums exactly as
+	// the overview's year view computes them (inverter_daily, manual value wins).
+	//
+	// GET /admin/debug/systems/{systemId}/days
+	GetDebugDays(ctx context.Context, params GetDebugDaysParams) (*DebugDays, error)
+	// GetDebugEvents implements getDebugEvents operation.
+	//
+	// Superadmin only. Read-only. Inverter status/error events (at most 1000, newest first) and ingest
+	// rejections on local days in [from, to] (inclusive, at most 400 days). Rejections are pruned after 90
+	// days.
+	//
+	// GET /admin/debug/systems/{systemId}/events
+	GetDebugEvents(ctx context.Context, params GetDebugEventsParams) (*DebugEvents, error)
+	// GetDebugSystem implements getDebugSystem operation.
+	//
+	// Superadmin only. Read-only. What a system is made of, for diagnosing wrong values: time zone, kWp,
+	// planes, inverters (with the data source's `external_ref`), data sources (run status and state, never
+	// their config or credentials) and open alerts. Leaves out members, the address and anything personal.
+	//
+	// GET /admin/debug/systems/{systemId}
+	GetDebugSystem(ctx context.Context, params GetDebugSystemParams) (*DebugSystem, error)
 	// GetInvitation implements getInvitation operation.
 	//
 	// Public details of an invitation, so the client can show a sign-up or accept screen.

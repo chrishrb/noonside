@@ -49,6 +49,7 @@ var allowed = map[string][]string{
 // migration's table must be added here.
 var owner = map[string]string{
 	"profiles":                "identity",
+	"personal_access_tokens":  "identity",
 	"systems":                 "systems",
 	"system_planes":           "systems",
 	"system_targets":          "systems",

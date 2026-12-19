@@ -240,6 +240,37 @@ Many Solar-Logs can only push their export over FTP. With hosted FTP (`hostedFtp
 
 **Limitation:** "Run now" on a data source (`POST .../data-sources/{id}/run`) runs synchronously while the browser waits. For a long first-time backfill, use `noonside import solarlog` or let the scheduler do it; ingest is idempotent.
 
+### Debugging data with an agent
+
+Wrong numbers (e.g. a month in the year overview) can be investigated by an agent such as Claude Code through read-only MCP tools. They are backed by superadmin-only debug endpoints (`GET /api/v1/admin/debug/systems/{id}`, `…/days`, `…/events`, tag `debug`). These put the stored daily energy, manual corrections, minute data (max eday, ∫pac dt) and ingest rejections side by side, with flags for suspicious days, plus the monthly sums exactly as the overview computes them. They never return members, addresses or data source credentials.
+
+Tools: `list_systems`, `system_debug`, `energy_days` (with `only_flagged`), `events`, `overview` (what the web app shows) and `daily_energy`. All are read-only; corrections stay a human action in the UI. There are two ways to connect.
+
+**Remote (recommended):** the API serves the tools at `/api/v1/mcp` (streamable HTTP, stateless). Clients authenticate with a superadmin's personal access token:
+
+```sh
+kubectl -n noonside exec deploy/<release>-api -- /app token create you@example.com --name "claude code laptop" --days 90
+claude mcp add -s local --transport http noonside-prod https://app.example.com/api/v1/mcp --header "Authorization: Bearer nsp_…"
+```
+
+- **Tokens:** `nsp_…`, stored only as a SHA-256 hash (`personal_access_tokens`) and shown once. They expire after `--days` (at most 366). `noonside token list` and `noonside token revoke ID` manage them.
+- **Checks:** every request checks that the user is still a superadmin and not disabled.
+- **Scope:** the token works only on `/api/v1/mcp`, not on the rest of the API. Tools call the API handlers in-process as that user.
+- **Rate limit:** the endpoint falls under the API's per-IP rate limit.
+
+**Local (stdio):** `noonside mcp` serves the same tools and calls an installation's API as a signed-in user:
+
+```sh
+mise run build
+backend/bin/noonside login --url https://app.example.com --profile prod   # prompts for email + password (superadmin)
+claude mcp add -s local noonside-prod -- "$PWD/backend/bin/noonside" mcp --profile prod
+```
+
+- **Credentials:** `login` stores only the GoTrue refresh token and the current access token, in the user's config directory (`credentials-<profile>.json`, mode 0600; `NOONSIDE_CREDENTIALS` overrides the path). `mcp` refreshes and rotates them under a file lock. `login --logout` deletes them.
+- **`--auth-url`:** points at GoTrue when it isn't under `<url>/auth/v1` (locally: `--url http://127.0.0.1:8080 --auth-url http://127.0.0.1:9999`).
+
+The host and the token are not part of the repository, so register the server locally (`-s local`) instead of in `.mcp.json`.
+
 ### Error reporting
 
 [Sentry](https://sentry.io) collects errors from the API and the SPA, and the SPA's "Report a problem" form (account menu, and on the error page), when the chart's `sentry.*` values are set.

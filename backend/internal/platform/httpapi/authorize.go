@@ -77,3 +77,15 @@ func CurrentUser(ctx context.Context) (*auth.Principal, error) {
 	}
 	return p, nil
 }
+
+// RequireSuperadmin returns the caller if they are a superadmin, else 403.
+func RequireSuperadmin(ctx context.Context) (*auth.Principal, error) {
+	p, err := CurrentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !p.Superadmin {
+		return nil, Forbidden("superadmin only")
+	}
+	return p, nil
+}

@@ -2133,6 +2133,1019 @@ func (s *DayEnergyUpdateItem) SetEnergyKwh(val NilFloat64) {
 	s.EnergyKwh = val
 }
 
+// Ref: #/components/schemas/DebugAlert
+type DebugAlert struct {
+	Kind       string            `json:"kind"`
+	SubjectKey string            `json:"subject_key"`
+	OpenedAt   time.Time         `json:"opened_at"`
+	LastSeenAt time.Time         `json:"last_seen_at"`
+	Details    DebugAlertDetails `json:"details"`
+}
+
+// GetKind returns the value of Kind.
+func (s *DebugAlert) GetKind() string {
+	return s.Kind
+}
+
+// GetSubjectKey returns the value of SubjectKey.
+func (s *DebugAlert) GetSubjectKey() string {
+	return s.SubjectKey
+}
+
+// GetOpenedAt returns the value of OpenedAt.
+func (s *DebugAlert) GetOpenedAt() time.Time {
+	return s.OpenedAt
+}
+
+// GetLastSeenAt returns the value of LastSeenAt.
+func (s *DebugAlert) GetLastSeenAt() time.Time {
+	return s.LastSeenAt
+}
+
+// GetDetails returns the value of Details.
+func (s *DebugAlert) GetDetails() DebugAlertDetails {
+	return s.Details
+}
+
+// SetKind sets the value of Kind.
+func (s *DebugAlert) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetSubjectKey sets the value of SubjectKey.
+func (s *DebugAlert) SetSubjectKey(val string) {
+	s.SubjectKey = val
+}
+
+// SetOpenedAt sets the value of OpenedAt.
+func (s *DebugAlert) SetOpenedAt(val time.Time) {
+	s.OpenedAt = val
+}
+
+// SetLastSeenAt sets the value of LastSeenAt.
+func (s *DebugAlert) SetLastSeenAt(val time.Time) {
+	s.LastSeenAt = val
+}
+
+// SetDetails sets the value of Details.
+func (s *DebugAlert) SetDetails(val DebugAlertDetails) {
+	s.Details = val
+}
+
+type DebugAlertDetails map[string]jx.Raw
+
+func (s *DebugAlertDetails) init() DebugAlertDetails {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/DebugDataSource
+type DebugDataSource struct {
+	ID               uuid.UUID            `json:"id"`
+	Kind             string               `json:"kind"`
+	Name             string               `json:"name"`
+	Enabled          bool                 `json:"enabled"`
+	PollIntervalS    int                  `json:"poll_interval_s"`
+	LastRunAt        OptDateTime          `json:"last_run_at"`
+	LastSuccessAt    OptDateTime          `json:"last_success_at"`
+	LastError        string               `json:"last_error"`
+	State            DebugDataSourceState `json:"state"`
+	UploadAt         OptDateTime          `json:"upload_at"`
+	ImportedUploadAt OptDateTime          `json:"imported_upload_at"`
+}
+
+// GetID returns the value of ID.
+func (s *DebugDataSource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *DebugDataSource) GetKind() string {
+	return s.Kind
+}
+
+// GetName returns the value of Name.
+func (s *DebugDataSource) GetName() string {
+	return s.Name
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *DebugDataSource) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetPollIntervalS returns the value of PollIntervalS.
+func (s *DebugDataSource) GetPollIntervalS() int {
+	return s.PollIntervalS
+}
+
+// GetLastRunAt returns the value of LastRunAt.
+func (s *DebugDataSource) GetLastRunAt() OptDateTime {
+	return s.LastRunAt
+}
+
+// GetLastSuccessAt returns the value of LastSuccessAt.
+func (s *DebugDataSource) GetLastSuccessAt() OptDateTime {
+	return s.LastSuccessAt
+}
+
+// GetLastError returns the value of LastError.
+func (s *DebugDataSource) GetLastError() string {
+	return s.LastError
+}
+
+// GetState returns the value of State.
+func (s *DebugDataSource) GetState() DebugDataSourceState {
+	return s.State
+}
+
+// GetUploadAt returns the value of UploadAt.
+func (s *DebugDataSource) GetUploadAt() OptDateTime {
+	return s.UploadAt
+}
+
+// GetImportedUploadAt returns the value of ImportedUploadAt.
+func (s *DebugDataSource) GetImportedUploadAt() OptDateTime {
+	return s.ImportedUploadAt
+}
+
+// SetID sets the value of ID.
+func (s *DebugDataSource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *DebugDataSource) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetName sets the value of Name.
+func (s *DebugDataSource) SetName(val string) {
+	s.Name = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *DebugDataSource) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetPollIntervalS sets the value of PollIntervalS.
+func (s *DebugDataSource) SetPollIntervalS(val int) {
+	s.PollIntervalS = val
+}
+
+// SetLastRunAt sets the value of LastRunAt.
+func (s *DebugDataSource) SetLastRunAt(val OptDateTime) {
+	s.LastRunAt = val
+}
+
+// SetLastSuccessAt sets the value of LastSuccessAt.
+func (s *DebugDataSource) SetLastSuccessAt(val OptDateTime) {
+	s.LastSuccessAt = val
+}
+
+// SetLastError sets the value of LastError.
+func (s *DebugDataSource) SetLastError(val string) {
+	s.LastError = val
+}
+
+// SetState sets the value of State.
+func (s *DebugDataSource) SetState(val DebugDataSourceState) {
+	s.State = val
+}
+
+// SetUploadAt sets the value of UploadAt.
+func (s *DebugDataSource) SetUploadAt(val OptDateTime) {
+	s.UploadAt = val
+}
+
+// SetImportedUploadAt sets the value of ImportedUploadAt.
+func (s *DebugDataSource) SetImportedUploadAt(val OptDateTime) {
+	s.ImportedUploadAt = val
+}
+
+type DebugDataSourceState map[string]jx.Raw
+
+func (s *DebugDataSourceState) init() DebugDataSourceState {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/DebugDay
+type DebugDay struct {
+	InverterID uuid.UUID `json:"inverter_id"`
+	Day        time.Time `json:"day"`
+	// Inverter_daily.energy_wh, the device's value (ingest keeps the larger one). Absent without a row.
+	EnergyWh OptFloat64 `json:"energy_wh"`
+	// Manual correction; wins over energy_wh.
+	ManualEnergyWh OptFloat64 `json:"manual_energy_wh"`
+	// What the overview counts (manual, else device). Absent without a row.
+	EffectiveWh     OptFloat64 `json:"effective_wh"`
+	PacMaxW         OptFloat64 `json:"pac_max_w"`
+	MinuteSamples   int        `json:"minute_samples"`
+	MinuteEdayMaxWh OptFloat64 `json:"minute_eday_max_wh"`
+	// Sum of pac × interval over the day's minute samples (gaps capped at 15 min).
+	MinuteIntegralWh OptFloat64       `json:"minute_integral_wh"`
+	MinuteFirst      OptDateTime      `json:"minute_first"`
+	MinuteLast       OptDateTime      `json:"minute_last"`
+	Rejections       []DebugRejection `json:"rejections"`
+	//  - `no_daily`: minute data or rejections but no daily energy row
+	//  - `no_data`: no row at all between the first data day and yesterday
+	//  - `manual`: corrected manually
+	//  - `device_gt_minute` / `minute_gt_device`: daily energy and minute eday differ by more than 5 %
+	//  - `integral_mismatch`: minute eday and ∫pac dt differ by more than 15 %
+	//  - `above_kwp_cap`: more than the plausibility bound per kWp
+	//  - `outlier`: more than 3 × the inverter's median day in the range
+	//  - `rejected`: ingest dropped values that day
+	Flags []string `json:"flags"`
+}
+
+// GetInverterID returns the value of InverterID.
+func (s *DebugDay) GetInverterID() uuid.UUID {
+	return s.InverterID
+}
+
+// GetDay returns the value of Day.
+func (s *DebugDay) GetDay() time.Time {
+	return s.Day
+}
+
+// GetEnergyWh returns the value of EnergyWh.
+func (s *DebugDay) GetEnergyWh() OptFloat64 {
+	return s.EnergyWh
+}
+
+// GetManualEnergyWh returns the value of ManualEnergyWh.
+func (s *DebugDay) GetManualEnergyWh() OptFloat64 {
+	return s.ManualEnergyWh
+}
+
+// GetEffectiveWh returns the value of EffectiveWh.
+func (s *DebugDay) GetEffectiveWh() OptFloat64 {
+	return s.EffectiveWh
+}
+
+// GetPacMaxW returns the value of PacMaxW.
+func (s *DebugDay) GetPacMaxW() OptFloat64 {
+	return s.PacMaxW
+}
+
+// GetMinuteSamples returns the value of MinuteSamples.
+func (s *DebugDay) GetMinuteSamples() int {
+	return s.MinuteSamples
+}
+
+// GetMinuteEdayMaxWh returns the value of MinuteEdayMaxWh.
+func (s *DebugDay) GetMinuteEdayMaxWh() OptFloat64 {
+	return s.MinuteEdayMaxWh
+}
+
+// GetMinuteIntegralWh returns the value of MinuteIntegralWh.
+func (s *DebugDay) GetMinuteIntegralWh() OptFloat64 {
+	return s.MinuteIntegralWh
+}
+
+// GetMinuteFirst returns the value of MinuteFirst.
+func (s *DebugDay) GetMinuteFirst() OptDateTime {
+	return s.MinuteFirst
+}
+
+// GetMinuteLast returns the value of MinuteLast.
+func (s *DebugDay) GetMinuteLast() OptDateTime {
+	return s.MinuteLast
+}
+
+// GetRejections returns the value of Rejections.
+func (s *DebugDay) GetRejections() []DebugRejection {
+	return s.Rejections
+}
+
+// GetFlags returns the value of Flags.
+func (s *DebugDay) GetFlags() []string {
+	return s.Flags
+}
+
+// SetInverterID sets the value of InverterID.
+func (s *DebugDay) SetInverterID(val uuid.UUID) {
+	s.InverterID = val
+}
+
+// SetDay sets the value of Day.
+func (s *DebugDay) SetDay(val time.Time) {
+	s.Day = val
+}
+
+// SetEnergyWh sets the value of EnergyWh.
+func (s *DebugDay) SetEnergyWh(val OptFloat64) {
+	s.EnergyWh = val
+}
+
+// SetManualEnergyWh sets the value of ManualEnergyWh.
+func (s *DebugDay) SetManualEnergyWh(val OptFloat64) {
+	s.ManualEnergyWh = val
+}
+
+// SetEffectiveWh sets the value of EffectiveWh.
+func (s *DebugDay) SetEffectiveWh(val OptFloat64) {
+	s.EffectiveWh = val
+}
+
+// SetPacMaxW sets the value of PacMaxW.
+func (s *DebugDay) SetPacMaxW(val OptFloat64) {
+	s.PacMaxW = val
+}
+
+// SetMinuteSamples sets the value of MinuteSamples.
+func (s *DebugDay) SetMinuteSamples(val int) {
+	s.MinuteSamples = val
+}
+
+// SetMinuteEdayMaxWh sets the value of MinuteEdayMaxWh.
+func (s *DebugDay) SetMinuteEdayMaxWh(val OptFloat64) {
+	s.MinuteEdayMaxWh = val
+}
+
+// SetMinuteIntegralWh sets the value of MinuteIntegralWh.
+func (s *DebugDay) SetMinuteIntegralWh(val OptFloat64) {
+	s.MinuteIntegralWh = val
+}
+
+// SetMinuteFirst sets the value of MinuteFirst.
+func (s *DebugDay) SetMinuteFirst(val OptDateTime) {
+	s.MinuteFirst = val
+}
+
+// SetMinuteLast sets the value of MinuteLast.
+func (s *DebugDay) SetMinuteLast(val OptDateTime) {
+	s.MinuteLast = val
+}
+
+// SetRejections sets the value of Rejections.
+func (s *DebugDay) SetRejections(val []DebugRejection) {
+	s.Rejections = val
+}
+
+// SetFlags sets the value of Flags.
+func (s *DebugDay) SetFlags(val []string) {
+	s.Flags = val
+}
+
+// Ref: #/components/schemas/DebugDayRejection
+type DebugDayRejection struct {
+	InverterID uuid.UUID               `json:"inverter_id"`
+	Day        time.Time               `json:"day"`
+	Reason     string                  `json:"reason"`
+	Count      int                     `json:"count"`
+	Sample     DebugDayRejectionSample `json:"sample"`
+}
+
+// GetInverterID returns the value of InverterID.
+func (s *DebugDayRejection) GetInverterID() uuid.UUID {
+	return s.InverterID
+}
+
+// GetDay returns the value of Day.
+func (s *DebugDayRejection) GetDay() time.Time {
+	return s.Day
+}
+
+// GetReason returns the value of Reason.
+func (s *DebugDayRejection) GetReason() string {
+	return s.Reason
+}
+
+// GetCount returns the value of Count.
+func (s *DebugDayRejection) GetCount() int {
+	return s.Count
+}
+
+// GetSample returns the value of Sample.
+func (s *DebugDayRejection) GetSample() DebugDayRejectionSample {
+	return s.Sample
+}
+
+// SetInverterID sets the value of InverterID.
+func (s *DebugDayRejection) SetInverterID(val uuid.UUID) {
+	s.InverterID = val
+}
+
+// SetDay sets the value of Day.
+func (s *DebugDayRejection) SetDay(val time.Time) {
+	s.Day = val
+}
+
+// SetReason sets the value of Reason.
+func (s *DebugDayRejection) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetCount sets the value of Count.
+func (s *DebugDayRejection) SetCount(val int) {
+	s.Count = val
+}
+
+// SetSample sets the value of Sample.
+func (s *DebugDayRejection) SetSample(val DebugDayRejectionSample) {
+	s.Sample = val
+}
+
+type DebugDayRejectionSample map[string]jx.Raw
+
+func (s *DebugDayRejectionSample) init() DebugDayRejectionSample {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/DebugDays
+type DebugDays struct {
+	Timezone string       `json:"timezone"`
+	From     time.Time    `json:"from"`
+	To       time.Time    `json:"to"`
+	Days     []DebugDay   `json:"days"`
+	Months   []DebugMonth `json:"months"`
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *DebugDays) GetTimezone() string {
+	return s.Timezone
+}
+
+// GetFrom returns the value of From.
+func (s *DebugDays) GetFrom() time.Time {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *DebugDays) GetTo() time.Time {
+	return s.To
+}
+
+// GetDays returns the value of Days.
+func (s *DebugDays) GetDays() []DebugDay {
+	return s.Days
+}
+
+// GetMonths returns the value of Months.
+func (s *DebugDays) GetMonths() []DebugMonth {
+	return s.Months
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *DebugDays) SetTimezone(val string) {
+	s.Timezone = val
+}
+
+// SetFrom sets the value of From.
+func (s *DebugDays) SetFrom(val time.Time) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *DebugDays) SetTo(val time.Time) {
+	s.To = val
+}
+
+// SetDays sets the value of Days.
+func (s *DebugDays) SetDays(val []DebugDay) {
+	s.Days = val
+}
+
+// SetMonths sets the value of Months.
+func (s *DebugDays) SetMonths(val []DebugMonth) {
+	s.Months = val
+}
+
+// Ref: #/components/schemas/DebugEvent
+type DebugEvent struct {
+	InverterID    uuid.UUID   `json:"inverter_id"`
+	StartedAt     time.Time   `json:"started_at"`
+	EndedAt       OptDateTime `json:"ended_at"`
+	StatusCode    OptInt      `json:"status_code"`
+	StatusText    string      `json:"status_text"`
+	ErrorCode     OptInt      `json:"error_code"`
+	ErrorText     string      `json:"error_text"`
+	PowerLimitPct OptInt      `json:"power_limit_pct"`
+}
+
+// GetInverterID returns the value of InverterID.
+func (s *DebugEvent) GetInverterID() uuid.UUID {
+	return s.InverterID
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *DebugEvent) GetStartedAt() time.Time {
+	return s.StartedAt
+}
+
+// GetEndedAt returns the value of EndedAt.
+func (s *DebugEvent) GetEndedAt() OptDateTime {
+	return s.EndedAt
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *DebugEvent) GetStatusCode() OptInt {
+	return s.StatusCode
+}
+
+// GetStatusText returns the value of StatusText.
+func (s *DebugEvent) GetStatusText() string {
+	return s.StatusText
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *DebugEvent) GetErrorCode() OptInt {
+	return s.ErrorCode
+}
+
+// GetErrorText returns the value of ErrorText.
+func (s *DebugEvent) GetErrorText() string {
+	return s.ErrorText
+}
+
+// GetPowerLimitPct returns the value of PowerLimitPct.
+func (s *DebugEvent) GetPowerLimitPct() OptInt {
+	return s.PowerLimitPct
+}
+
+// SetInverterID sets the value of InverterID.
+func (s *DebugEvent) SetInverterID(val uuid.UUID) {
+	s.InverterID = val
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *DebugEvent) SetStartedAt(val time.Time) {
+	s.StartedAt = val
+}
+
+// SetEndedAt sets the value of EndedAt.
+func (s *DebugEvent) SetEndedAt(val OptDateTime) {
+	s.EndedAt = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *DebugEvent) SetStatusCode(val OptInt) {
+	s.StatusCode = val
+}
+
+// SetStatusText sets the value of StatusText.
+func (s *DebugEvent) SetStatusText(val string) {
+	s.StatusText = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *DebugEvent) SetErrorCode(val OptInt) {
+	s.ErrorCode = val
+}
+
+// SetErrorText sets the value of ErrorText.
+func (s *DebugEvent) SetErrorText(val string) {
+	s.ErrorText = val
+}
+
+// SetPowerLimitPct sets the value of PowerLimitPct.
+func (s *DebugEvent) SetPowerLimitPct(val OptInt) {
+	s.PowerLimitPct = val
+}
+
+// Ref: #/components/schemas/DebugEvents
+type DebugEvents struct {
+	Events     []DebugEvent        `json:"events"`
+	Rejections []DebugDayRejection `json:"rejections"`
+}
+
+// GetEvents returns the value of Events.
+func (s *DebugEvents) GetEvents() []DebugEvent {
+	return s.Events
+}
+
+// GetRejections returns the value of Rejections.
+func (s *DebugEvents) GetRejections() []DebugDayRejection {
+	return s.Rejections
+}
+
+// SetEvents sets the value of Events.
+func (s *DebugEvents) SetEvents(val []DebugEvent) {
+	s.Events = val
+}
+
+// SetRejections sets the value of Rejections.
+func (s *DebugEvents) SetRejections(val []DebugDayRejection) {
+	s.Rejections = val
+}
+
+// Ref: #/components/schemas/DebugInverter
+type DebugInverter struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+	// The data source's id for the inverter (Solar-Log index "1", "2", …).
+	ExternalRef  string     `json:"external_ref"`
+	Model        string     `json:"model"`
+	PeakPowerKwp float64    `json:"peak_power_kwp"`
+	MaxAcPowerW  OptFloat64 `json:"max_ac_power_w"`
+	PlaneID      OptUUID    `json:"plane_id"`
+	SortOrder    int        `json:"sort_order"`
+}
+
+// GetID returns the value of ID.
+func (s *DebugInverter) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DebugInverter) GetName() string {
+	return s.Name
+}
+
+// GetExternalRef returns the value of ExternalRef.
+func (s *DebugInverter) GetExternalRef() string {
+	return s.ExternalRef
+}
+
+// GetModel returns the value of Model.
+func (s *DebugInverter) GetModel() string {
+	return s.Model
+}
+
+// GetPeakPowerKwp returns the value of PeakPowerKwp.
+func (s *DebugInverter) GetPeakPowerKwp() float64 {
+	return s.PeakPowerKwp
+}
+
+// GetMaxAcPowerW returns the value of MaxAcPowerW.
+func (s *DebugInverter) GetMaxAcPowerW() OptFloat64 {
+	return s.MaxAcPowerW
+}
+
+// GetPlaneID returns the value of PlaneID.
+func (s *DebugInverter) GetPlaneID() OptUUID {
+	return s.PlaneID
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *DebugInverter) GetSortOrder() int {
+	return s.SortOrder
+}
+
+// SetID sets the value of ID.
+func (s *DebugInverter) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DebugInverter) SetName(val string) {
+	s.Name = val
+}
+
+// SetExternalRef sets the value of ExternalRef.
+func (s *DebugInverter) SetExternalRef(val string) {
+	s.ExternalRef = val
+}
+
+// SetModel sets the value of Model.
+func (s *DebugInverter) SetModel(val string) {
+	s.Model = val
+}
+
+// SetPeakPowerKwp sets the value of PeakPowerKwp.
+func (s *DebugInverter) SetPeakPowerKwp(val float64) {
+	s.PeakPowerKwp = val
+}
+
+// SetMaxAcPowerW sets the value of MaxAcPowerW.
+func (s *DebugInverter) SetMaxAcPowerW(val OptFloat64) {
+	s.MaxAcPowerW = val
+}
+
+// SetPlaneID sets the value of PlaneID.
+func (s *DebugInverter) SetPlaneID(val OptUUID) {
+	s.PlaneID = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *DebugInverter) SetSortOrder(val int) {
+	s.SortOrder = val
+}
+
+// Ref: #/components/schemas/DebugMonth
+type DebugMonth struct {
+	Month      time.Time `json:"month"`
+	InverterID uuid.UUID `json:"inverter_id"`
+	EnergyWh   float64   `json:"energy_wh"`
+	Corrected  bool      `json:"corrected"`
+}
+
+// GetMonth returns the value of Month.
+func (s *DebugMonth) GetMonth() time.Time {
+	return s.Month
+}
+
+// GetInverterID returns the value of InverterID.
+func (s *DebugMonth) GetInverterID() uuid.UUID {
+	return s.InverterID
+}
+
+// GetEnergyWh returns the value of EnergyWh.
+func (s *DebugMonth) GetEnergyWh() float64 {
+	return s.EnergyWh
+}
+
+// GetCorrected returns the value of Corrected.
+func (s *DebugMonth) GetCorrected() bool {
+	return s.Corrected
+}
+
+// SetMonth sets the value of Month.
+func (s *DebugMonth) SetMonth(val time.Time) {
+	s.Month = val
+}
+
+// SetInverterID sets the value of InverterID.
+func (s *DebugMonth) SetInverterID(val uuid.UUID) {
+	s.InverterID = val
+}
+
+// SetEnergyWh sets the value of EnergyWh.
+func (s *DebugMonth) SetEnergyWh(val float64) {
+	s.EnergyWh = val
+}
+
+// SetCorrected sets the value of Corrected.
+func (s *DebugMonth) SetCorrected(val bool) {
+	s.Corrected = val
+}
+
+// Ref: #/components/schemas/DebugPlane
+type DebugPlane struct {
+	ID         uuid.UUID `json:"id"`
+	Name       string    `json:"name"`
+	Kwp        float64   `json:"kwp"`
+	TiltDeg    float64   `json:"tilt_deg"`
+	AzimuthDeg float64   `json:"azimuth_deg"`
+}
+
+// GetID returns the value of ID.
+func (s *DebugPlane) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DebugPlane) GetName() string {
+	return s.Name
+}
+
+// GetKwp returns the value of Kwp.
+func (s *DebugPlane) GetKwp() float64 {
+	return s.Kwp
+}
+
+// GetTiltDeg returns the value of TiltDeg.
+func (s *DebugPlane) GetTiltDeg() float64 {
+	return s.TiltDeg
+}
+
+// GetAzimuthDeg returns the value of AzimuthDeg.
+func (s *DebugPlane) GetAzimuthDeg() float64 {
+	return s.AzimuthDeg
+}
+
+// SetID sets the value of ID.
+func (s *DebugPlane) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DebugPlane) SetName(val string) {
+	s.Name = val
+}
+
+// SetKwp sets the value of Kwp.
+func (s *DebugPlane) SetKwp(val float64) {
+	s.Kwp = val
+}
+
+// SetTiltDeg sets the value of TiltDeg.
+func (s *DebugPlane) SetTiltDeg(val float64) {
+	s.TiltDeg = val
+}
+
+// SetAzimuthDeg sets the value of AzimuthDeg.
+func (s *DebugPlane) SetAzimuthDeg(val float64) {
+	s.AzimuthDeg = val
+}
+
+// Ref: #/components/schemas/DebugRejection
+type DebugRejection struct {
+	Reason string               `json:"reason"`
+	Count  int                  `json:"count"`
+	Sample DebugRejectionSample `json:"sample"`
+}
+
+// GetReason returns the value of Reason.
+func (s *DebugRejection) GetReason() string {
+	return s.Reason
+}
+
+// GetCount returns the value of Count.
+func (s *DebugRejection) GetCount() int {
+	return s.Count
+}
+
+// GetSample returns the value of Sample.
+func (s *DebugRejection) GetSample() DebugRejectionSample {
+	return s.Sample
+}
+
+// SetReason sets the value of Reason.
+func (s *DebugRejection) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetCount sets the value of Count.
+func (s *DebugRejection) SetCount(val int) {
+	s.Count = val
+}
+
+// SetSample sets the value of Sample.
+func (s *DebugRejection) SetSample(val DebugRejectionSample) {
+	s.Sample = val
+}
+
+type DebugRejectionSample map[string]jx.Raw
+
+func (s *DebugRejectionSample) init() DebugRejectionSample {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/DebugSystem
+type DebugSystem struct {
+	System      DebugSystemInfo   `json:"system"`
+	Inverters   []DebugInverter   `json:"inverters"`
+	DataSources []DebugDataSource `json:"data_sources"`
+	OpenAlerts  []DebugAlert      `json:"open_alerts"`
+}
+
+// GetSystem returns the value of System.
+func (s *DebugSystem) GetSystem() DebugSystemInfo {
+	return s.System
+}
+
+// GetInverters returns the value of Inverters.
+func (s *DebugSystem) GetInverters() []DebugInverter {
+	return s.Inverters
+}
+
+// GetDataSources returns the value of DataSources.
+func (s *DebugSystem) GetDataSources() []DebugDataSource {
+	return s.DataSources
+}
+
+// GetOpenAlerts returns the value of OpenAlerts.
+func (s *DebugSystem) GetOpenAlerts() []DebugAlert {
+	return s.OpenAlerts
+}
+
+// SetSystem sets the value of System.
+func (s *DebugSystem) SetSystem(val DebugSystemInfo) {
+	s.System = val
+}
+
+// SetInverters sets the value of Inverters.
+func (s *DebugSystem) SetInverters(val []DebugInverter) {
+	s.Inverters = val
+}
+
+// SetDataSources sets the value of DataSources.
+func (s *DebugSystem) SetDataSources(val []DebugDataSource) {
+	s.DataSources = val
+}
+
+// SetOpenAlerts sets the value of OpenAlerts.
+func (s *DebugSystem) SetOpenAlerts(val []DebugAlert) {
+	s.OpenAlerts = val
+}
+
+// Ref: #/components/schemas/DebugSystemInfo
+type DebugSystemInfo struct {
+	ID             uuid.UUID `json:"id"`
+	Name           string    `json:"name"`
+	Timezone       string    `json:"timezone"`
+	PeakPowerKwp   float64   `json:"peak_power_kwp"`
+	CommissionedAt OptDate   `json:"commissioned_at"`
+	FirstDataDay   OptDate   `json:"first_data_day"`
+	// Minute data kept for the current year plus this many full years; absent keeps everything.
+	MinuteRetentionYears OptInt `json:"minute_retention_years"`
+	// Minute data before this local day is not stored (absent without retention).
+	MinuteCutoff OptDate      `json:"minute_cutoff"`
+	Planes       []DebugPlane `json:"planes"`
+}
+
+// GetID returns the value of ID.
+func (s *DebugSystemInfo) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DebugSystemInfo) GetName() string {
+	return s.Name
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *DebugSystemInfo) GetTimezone() string {
+	return s.Timezone
+}
+
+// GetPeakPowerKwp returns the value of PeakPowerKwp.
+func (s *DebugSystemInfo) GetPeakPowerKwp() float64 {
+	return s.PeakPowerKwp
+}
+
+// GetCommissionedAt returns the value of CommissionedAt.
+func (s *DebugSystemInfo) GetCommissionedAt() OptDate {
+	return s.CommissionedAt
+}
+
+// GetFirstDataDay returns the value of FirstDataDay.
+func (s *DebugSystemInfo) GetFirstDataDay() OptDate {
+	return s.FirstDataDay
+}
+
+// GetMinuteRetentionYears returns the value of MinuteRetentionYears.
+func (s *DebugSystemInfo) GetMinuteRetentionYears() OptInt {
+	return s.MinuteRetentionYears
+}
+
+// GetMinuteCutoff returns the value of MinuteCutoff.
+func (s *DebugSystemInfo) GetMinuteCutoff() OptDate {
+	return s.MinuteCutoff
+}
+
+// GetPlanes returns the value of Planes.
+func (s *DebugSystemInfo) GetPlanes() []DebugPlane {
+	return s.Planes
+}
+
+// SetID sets the value of ID.
+func (s *DebugSystemInfo) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DebugSystemInfo) SetName(val string) {
+	s.Name = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *DebugSystemInfo) SetTimezone(val string) {
+	s.Timezone = val
+}
+
+// SetPeakPowerKwp sets the value of PeakPowerKwp.
+func (s *DebugSystemInfo) SetPeakPowerKwp(val float64) {
+	s.PeakPowerKwp = val
+}
+
+// SetCommissionedAt sets the value of CommissionedAt.
+func (s *DebugSystemInfo) SetCommissionedAt(val OptDate) {
+	s.CommissionedAt = val
+}
+
+// SetFirstDataDay sets the value of FirstDataDay.
+func (s *DebugSystemInfo) SetFirstDataDay(val OptDate) {
+	s.FirstDataDay = val
+}
+
+// SetMinuteRetentionYears sets the value of MinuteRetentionYears.
+func (s *DebugSystemInfo) SetMinuteRetentionYears(val OptInt) {
+	s.MinuteRetentionYears = val
+}
+
+// SetMinuteCutoff sets the value of MinuteCutoff.
+func (s *DebugSystemInfo) SetMinuteCutoff(val OptDate) {
+	s.MinuteCutoff = val
+}
+
+// SetPlanes sets the value of Planes.
+func (s *DebugSystemInfo) SetPlanes(val []DebugPlane) {
+	s.Planes = val
+}
+
 // DeleteDataSourceNoContent is response for DeleteDataSource operation.
 type DeleteDataSourceNoContent struct{}
 

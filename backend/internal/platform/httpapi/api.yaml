@@ -37,6 +37,7 @@ tags:
   - name: sharing
   - name: waitlist
   - name: admin
+  - name: debug
 
 paths:
   # --- account --------------------------------------------------------------
@@ -1742,6 +1743,70 @@ paths:
               schema: { $ref: "#/components/schemas/AdminUser" }
         default: { $ref: "#/components/responses/Error" }
 
+  # --- superadmin debugging ----------------------------------------------------
+  /admin/debug/systems/{systemId}:
+    parameters:
+      - $ref: "#/components/parameters/SystemId"
+    get:
+      tags: [debug]
+      operationId: getDebugSystem
+      description: |
+        Superadmin only. Read-only. What a system is made of, for diagnosing wrong values:
+        time zone, kWp, planes, inverters (with the data source's `external_ref`), data
+        sources (run status and state, never their config or credentials) and open alerts.
+        Leaves out members, the address and anything personal.
+      responses:
+        "200":
+          description: System internals
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DebugSystem" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /admin/debug/systems/{systemId}/days:
+    parameters:
+      - $ref: "#/components/parameters/SystemId"
+    get:
+      tags: [debug]
+      operationId: getDebugDays
+      description: |
+        Superadmin only. Read-only. Per inverter and local day in [from, to] (inclusive, at
+        most 400 days): the imported daily energy, its manual correction, what the minute
+        data says (max eday, ∫pac dt) and ingest rejections, with `flags` for suspicious
+        days. `months` are the monthly sums exactly as the overview's year view computes
+        them (inverter_daily, manual value wins).
+      parameters:
+        - $ref: "#/components/parameters/DebugFrom"
+        - $ref: "#/components/parameters/DebugTo"
+      responses:
+        "200":
+          description: Days
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DebugDays" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /admin/debug/systems/{systemId}/events:
+    parameters:
+      - $ref: "#/components/parameters/SystemId"
+    get:
+      tags: [debug]
+      operationId: getDebugEvents
+      description: |
+        Superadmin only. Read-only. Inverter status/error events (at most 1000, newest first)
+        and ingest rejections on local days in [from, to] (inclusive, at most 400 days).
+        Rejections are pruned after 90 days.
+      parameters:
+        - $ref: "#/components/parameters/DebugFrom"
+        - $ref: "#/components/parameters/DebugTo"
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DebugEvents" }
+        default: { $ref: "#/components/responses/Error" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1760,6 +1825,18 @@ components:
         with the server's SECRET_KEY.
 
   parameters:
+    DebugFrom:
+      name: from
+      in: query
+      required: true
+      description: First local day (inclusive).
+      schema: { type: string, format: date }
+    DebugTo:
+      name: to
+      in: query
+      required: true
+      description: Last local day (inclusive).
+      schema: { type: string, format: date }
     SystemId:
       name: systemId
       in: path
@@ -2799,6 +2876,205 @@ components:
         owners:
           type: array
           items: { $ref: "#/components/schemas/AdminSystemOwner" }
+
+    DebugSystem:
+      type: object
+      required: [system, inverters, data_sources, open_alerts]
+      properties:
+        system: { $ref: "#/components/schemas/DebugSystemInfo" }
+        inverters:
+          type: array
+          items: { $ref: "#/components/schemas/DebugInverter" }
+        data_sources:
+          type: array
+          items: { $ref: "#/components/schemas/DebugDataSource" }
+        open_alerts:
+          type: array
+          items: { $ref: "#/components/schemas/DebugAlert" }
+
+    DebugSystemInfo:
+      type: object
+      required: [id, name, timezone, peak_power_kwp, planes]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        timezone: { type: string }
+        peak_power_kwp: { type: number }
+        commissioned_at: { type: string, format: date }
+        first_data_day: { type: string, format: date }
+        minute_retention_years:
+          type: integer
+          description: Minute data kept for the current year plus this many full years; absent keeps everything.
+        minute_cutoff:
+          type: string
+          format: date
+          description: Minute data before this local day is not stored (absent without retention).
+        planes:
+          type: array
+          items: { $ref: "#/components/schemas/DebugPlane" }
+
+    DebugPlane:
+      type: object
+      required: [id, name, kwp, tilt_deg, azimuth_deg]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kwp: { type: number }
+        tilt_deg: { type: number }
+        azimuth_deg: { type: number }
+
+    DebugInverter:
+      type: object
+      required: [id, name, external_ref, model, peak_power_kwp, sort_order]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        external_ref:
+          type: string
+          description: The data source's id for the inverter (Solar-Log index "1", "2", …).
+        model: { type: string }
+        peak_power_kwp: { type: number }
+        max_ac_power_w: { type: number }
+        plane_id: { type: string, format: uuid }
+        sort_order: { type: integer }
+
+    DebugDataSource:
+      type: object
+      required: [id, kind, name, enabled, poll_interval_s, last_error, state]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        name: { type: string }
+        enabled: { type: boolean }
+        poll_interval_s: { type: integer }
+        last_run_at: { type: string, format: date-time }
+        last_success_at: { type: string, format: date-time }
+        last_error: { type: string }
+        state:
+          type: object
+          additionalProperties: {}
+        upload_at: { type: string, format: date-time }
+        imported_upload_at: { type: string, format: date-time }
+
+    DebugAlert:
+      type: object
+      required: [kind, subject_key, opened_at, last_seen_at, details]
+      properties:
+        kind: { type: string }
+        subject_key: { type: string }
+        opened_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+        details:
+          type: object
+          additionalProperties: {}
+
+    DebugDays:
+      type: object
+      required: [timezone, from, to, days, months]
+      properties:
+        timezone: { type: string }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        days:
+          type: array
+          items: { $ref: "#/components/schemas/DebugDay" }
+        months:
+          type: array
+          items: { $ref: "#/components/schemas/DebugMonth" }
+
+    DebugDay:
+      type: object
+      required: [inverter_id, day, minute_samples, rejections, flags]
+      properties:
+        inverter_id: { type: string, format: uuid }
+        day: { type: string, format: date }
+        energy_wh:
+          type: number
+          description: inverter_daily.energy_wh, the device's value (ingest keeps the larger one). Absent without a row.
+        manual_energy_wh:
+          type: number
+          description: Manual correction; wins over energy_wh.
+        effective_wh:
+          type: number
+          description: What the overview counts (manual, else device). Absent without a row.
+        pac_max_w: { type: number }
+        minute_samples: { type: integer }
+        minute_eday_max_wh: { type: number }
+        minute_integral_wh:
+          type: number
+          description: Sum of pac × interval over the day's minute samples (gaps capped at 15 min).
+        minute_first: { type: string, format: date-time }
+        minute_last: { type: string, format: date-time }
+        rejections:
+          type: array
+          items: { $ref: "#/components/schemas/DebugRejection" }
+        flags:
+          type: array
+          description: |
+            - `no_daily`: minute data or rejections but no daily energy row
+            - `no_data`: no row at all between the first data day and yesterday
+            - `manual`: corrected manually
+            - `device_gt_minute` / `minute_gt_device`: daily energy and minute eday differ by more than 5 %
+            - `integral_mismatch`: minute eday and ∫pac dt differ by more than 15 %
+            - `above_kwp_cap`: more than the plausibility bound per kWp
+            - `outlier`: more than 3 × the inverter's median day in the range
+            - `rejected`: ingest dropped values that day
+          items: { type: string }
+
+    DebugRejection:
+      type: object
+      required: [reason, count, sample]
+      properties:
+        reason: { type: string }
+        count: { type: integer }
+        sample:
+          type: object
+          additionalProperties: {}
+
+    DebugMonth:
+      type: object
+      required: [month, inverter_id, energy_wh, corrected]
+      properties:
+        month: { type: string, format: date }
+        inverter_id: { type: string, format: uuid }
+        energy_wh: { type: number }
+        corrected: { type: boolean }
+
+    DebugEvents:
+      type: object
+      required: [events, rejections]
+      properties:
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/DebugEvent" }
+        rejections:
+          type: array
+          items: { $ref: "#/components/schemas/DebugDayRejection" }
+
+    DebugEvent:
+      type: object
+      required: [inverter_id, started_at, status_text, error_text]
+      properties:
+        inverter_id: { type: string, format: uuid }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        status_code: { type: integer }
+        status_text: { type: string }
+        error_code: { type: integer }
+        error_text: { type: string }
+        power_limit_pct: { type: integer }
+
+    DebugDayRejection:
+      type: object
+      required: [inverter_id, day, reason, count, sample]
+      properties:
+        inverter_id: { type: string, format: uuid }
+        day: { type: string, format: date }
+        reason: { type: string }
+        count: { type: integer }
+        sample:
+          type: object
+          additionalProperties: {}
 
     AdminSystemOwner:
       type: object

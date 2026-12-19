@@ -127,19 +127,8 @@ func scopeStrings(s []auth.Scope) []string {
 // User management for superadmins. It mirrors `noonside user create` and
 // `noonside user promote`; adding people to systems goes through invitations.
 
-func requireSuperadmin(ctx context.Context) (*auth.Principal, error) {
-	p, err := httpapi.CurrentUser(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if !p.Superadmin {
-		return nil, httpapi.Forbidden("superadmin only")
-	}
-	return p, nil
-}
-
 func (h *Handler) ListUsers(ctx context.Context) ([]generated.AdminUser, error) {
-	if _, err := requireSuperadmin(ctx); err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return nil, err
 	}
 	accounts, err := h.identity.ListAccounts(ctx)
@@ -154,7 +143,7 @@ func (h *Handler) ListUsers(ctx context.Context) ([]generated.AdminUser, error) 
 }
 
 func (h *Handler) CreateUser(ctx context.Context, req *generated.CreateUserRequest) (*generated.AdminUser, error) {
-	if _, err := requireSuperadmin(ctx); err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return nil, err
 	}
 	name := strings.TrimSpace(req.Name)
@@ -183,14 +172,14 @@ func CreateUserError(err error) error {
 }
 
 func (h *Handler) GetUser(ctx context.Context, params generated.GetUserParams) (*generated.AdminUser, error) {
-	if _, err := requireSuperadmin(ctx); err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return nil, err
 	}
 	return h.adminUser(ctx, params.UserId)
 }
 
 func (h *Handler) UpdateUser(ctx context.Context, req *generated.UpdateUserRequest, params generated.UpdateUserParams) (*generated.AdminUser, error) {
-	p, err := requireSuperadmin(ctx)
+	p, err := httpapi.RequireSuperadmin(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -224,7 +213,7 @@ func (h *Handler) UpdateUser(ctx context.Context, req *generated.UpdateUserReque
 }
 
 func (h *Handler) DeleteUser(ctx context.Context, params generated.DeleteUserParams) error {
-	p, err := requireSuperadmin(ctx)
+	p, err := httpapi.RequireSuperadmin(ctx)
 	if err != nil {
 		return err
 	}
@@ -244,7 +233,7 @@ func (h *Handler) DeleteUser(ctx context.Context, params generated.DeleteUserPar
 }
 
 func (h *Handler) SendUserPasswordReset(ctx context.Context, params generated.SendUserPasswordResetParams) error {
-	if _, err := requireSuperadmin(ctx); err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return err
 	}
 	err := h.identity.SendPasswordReset(ctx, params.UserId, strings.TrimRight(h.cfg.PublicURL, "/")+"/reset-password")
@@ -285,7 +274,7 @@ func (h *Handler) DeleteMyAvatar(ctx context.Context) (*generated.Me, error) {
 }
 
 func (h *Handler) UploadUserAvatar(ctx context.Context, req generated.UploadUserAvatarReq, params generated.UploadUserAvatarParams) (*generated.AdminUser, error) {
-	if _, err := requireSuperadmin(ctx); err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return nil, err
 	}
 	if err := h.identity.SetAvatar(ctx, params.UserId, req.Data); err != nil {
@@ -295,7 +284,7 @@ func (h *Handler) UploadUserAvatar(ctx context.Context, req generated.UploadUser
 }
 
 func (h *Handler) DeleteUserAvatar(ctx context.Context, params generated.DeleteUserAvatarParams) (*generated.AdminUser, error) {
-	if _, err := requireSuperadmin(ctx); err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return nil, err
 	}
 	if err := h.identity.ClearAvatar(ctx, params.UserId); err != nil {

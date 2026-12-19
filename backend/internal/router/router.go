@@ -30,6 +30,9 @@ type SPA struct {
 	// (`noonside email auth-templates`), served under authTemplatesPath
 	// for GoTrue to fetch (GOTRUE_MAILER_TEMPLATES_*); empty: not served.
 	AuthTemplates string
+	// MCP serves the remote MCP endpoint under /api/v1/mcp (nil: not
+	// served).
+	MCP http.Handler
 }
 
 // authTemplatesPath serves SPA.AuthTemplates. The templates hold no secrets.
@@ -63,6 +66,9 @@ func NewRouter(handler API, ping func(ctx context.Context) error, allowedOrigins
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /openapi.yaml", httpapi.HandleOpenAPISpec)
 	mux.Handle(apiPrefix+"/", http.MaxBytesHandler(apiServer, maxBodyBytes))
+	if web.MCP != nil {
+		mux.Handle(apiPrefix+"/mcp", http.MaxBytesHandler(web.MCP, 1<<20))
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		// The deploy waits for the new commit here.
 		if rel := errtrack.Release(); rel != "" {

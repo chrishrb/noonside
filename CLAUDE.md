@@ -63,6 +63,9 @@ noonside keygen gotrue                                 # GoTrue signing key (GOT
 noonside email list|preview NAME [--text]|send-test NAME [--to X]
 noonside email auth-templates                          # regenerate backend/db/auth-templates/*.html (GoTrue's emails)
 noonside waitlist stats|export [--all]                 # landing waitlist sign-ups and pricing clicks (CSV export)
+noonside login --url URL [--auth-url U] [--profile P] [--logout]  # sign in for `noonside mcp` (refresh token in the user config dir)
+noonside mcp [--profile P]                             # read-only MCP server (stdio) over an installation's API, for debugging data
+noonside token create EMAIL --name N [--days 90]|list|revoke ID  # superadmins' personal access tokens for the remote MCP endpoint /api/v1/mcp
 ```
 
 ## Local development
@@ -93,13 +96,13 @@ Check every UI change at desktop and phone size before calling it done:
 | Path | Purpose |
 |---|---|
 | `backend/` | Go module: `main.go`, `go.mod`, `.air.toml` (reload for `dev:stack`), build output in `bin/` (gitignored). The `noonside` CLI finds `config/` from the repository root or from `backend/`; relative paths in it (`media_dir`, `migrations_dir`, `auth_templates_dir`) are relative to that directory (`config.Dir`, `app.ConfigPath`) |
-| `backend/cmd/` | CLI commands (serve, migrate, user, import, keygen, email) |
+| `backend/cmd/` | CLI commands (serve, migrate, user, import, keygen, email, waitlist, login, mcp, token) |
 | `backend/config/` | `default_config.yml` + `<ENVIRONMENT>_config.yml` (also in the image under `/config`) |
 | `backend/db/` | `migrations/` (`noonside migrate`), `seed.sql` (local accounts and demo data), `auth-templates/` (GoTrue's emails, generated) |
 | `deploy/` | `postgres/init.sql` (database bootstrap for compose and the chart) and the Helm chart `helm/noonside` (`api.yaml`: API Deployment with the migrate init container; `web.yaml`: nginx with the SPA; `auth.yaml`: GoTrue; `postgres.yaml`: CNPG Cluster + optional backups; `sftpgo.yaml`: optional hosted FTP; `httproute.yaml`: `/auth/v1` → GoTrue, `/api`, `/media`, `/healthz`, `/readyz`, `/openapi.yaml` → API, the rest → web; `ci/test-values.yaml` switches everything on for linting) |
 | `compose.yaml` | Local stack: Postgres 17, GoTrue, Mailpit (+ Swagger UI, profile `docs`) |
 | `backend/internal/app` | Composition root: `NewDeps` builds the external clients from config (`config.go`), `NewModules` wires the modules, `Build` registers the scheduler jobs (in order) and composes the API handler (`handler.go`: one embedded handler per module + the security handler) |
-| `backend/internal/router` | Mounts the API under `/api/v1`, plus `/healthz` (header `Noonside-Release`), `/readyz`, `/openapi.yaml`, `/media/` and `/auth-templates/` (GoTrue fetches them in-cluster; not routed publicly); per-IP rate limits (`ratelimit.go`). The SPA is not served here: it is the web image |
+| `backend/internal/router` | Mounts the API under `/api/v1` (and the remote MCP endpoint `/api/v1/mcp`), plus `/healthz` (header `Noonside-Release`), `/readyz`, `/openapi.yaml`, `/media/` and `/auth-templates/` (GoTrue fetches them in-cluster; not routed publicly); per-IP rate limits (`ratelimit.go`). The SPA is not served here: it is the web image |
 | `backend/internal/archtest` | Tests the module boundaries: allowed module dependencies, `<m>api` only imported by `app`, SQL only on the module's own tables, every migration table has an owner |
 | `backend/internal/platform/db` | Connection pool (queries are Sentry spans, `trace.go`), transactions in the context (`InTx`, `Q`), `ErrNotFound`/`ErrConflict`, job leases (`TryLockJob`, table `job_leases`), migrations (`migrate.go`) |
 | `backend/internal/platform/httpapi` | `api.yaml` + `generated/` (ogen), error responses (`errors.go`: `BadRequest`, …, `NewError`), `Authz` (scope checks with the role from the systems module), shared converters |
@@ -197,6 +200,12 @@ Check every UI change at desktop and phone size before calling it done:
   - **Day-ahead prices:** `systems.price_zone` (DE-LU, AT) selects them; fetched only by the scheduler (today and tomorrow until complete, then one 31-day chunk of history per run back to 2024), never in a request. The day view gets `prices`; every period gets `negative_price_kwh`/`negative_price_hours` from minute data (`EnergyDuring`). With `unpaid_at_negative_prices` (§ 51 EEG, Solarspitzengesetz) revenue leaves that energy out (`unpaid_revenue`), in reports too. Without meters all production counts as fed in. aWATTar is fair use (100 requests a day); for commercial use prefer ENTSO-E. Keep the source attribution (`prices_source`).
   - **Advice:** the window (default 3 h) with the most expected PV energy and the cheapest one for the rest of today, plus negative-price intervals. The morning forecast push adds the PV window.
   - **Curtailment:** devices may push `power_limit_pct` (e.g. § 14a EnWG); it is part of the inverter event, so a change starts a new one, and a limit alone keeps the current status. Without it, the `feed_in_cap` rule detects plateaus.
+- **Debugging data:** read-only MCP tools for agents, defined once in `internal/platform/mcptools` (`Backend` interface).
+  - **Backends:** the API serves them at `/api/v1/mcp` (`internal/app/mcp.go`: streamable HTTP, stateless; tools call the API handlers in-process as the token's user). `noonside mcp` serves them over stdio against a remote API (`backend/cmd/mcp.go`, `remote.go`: GoTrue refresh token from `noonside login`, rotated under a file lock).
+  - **Remote auth:** personal access tokens (`personal_access_tokens`, identity; `nsp_…`, hash only, at most 366 days, `noonside token`). They are only accepted on `/api/v1/mcp`, and only while the user is a superadmin and not banned (checked in `auth.users` on every request).
+  - **Debug endpoints** (superadmin only, GET): `analyticsapi/debug.go` (`/admin/debug/systems/{id}`, `/days`, `/events`; SQL in `telemetry/debug.go`).
+  - **Usage:** to investigate a wrong value in production, use these tools (`system_debug`, `overview`, `energy_days`, `events`) when the user has registered them; see README "Debugging data with an agent".
+  - **Rules:** keep the tools free of personal data (no members, emails, addresses, data source config); `list_systems` drops the owners from `/admin/systems`. New tools stay read-only and go into `mcptools` with both backends.
 - **Former name:** the app was called solar0. `app_metadata.solar0_superadmin` keeps that name on purpose (renaming it would drop every superadmin), and `web/public/theme.js` moves old `solar0.*` localStorage keys to `noonside.*`.
 - **CI:** jobs call the `mise` tasks, so keep them working non-interactively; tool versions come only from `mise.toml`. Commit regenerated code, or `generate:check` fails.
 - **Tests:** use testify. Add integration tests for anything that touches SQL or authorization; create users with `env.createUser` and sign in through GoTrue with `env.login`. Tests share the local database, so use unique emails (`uniq`) and don't assert on global counts.

@@ -658,6 +658,127 @@ export const zPublicSystem = z.object({
     inverters: z.array(zPublicInverter)
 });
 
+export const zDebugPlane = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    kwp: z.number(),
+    tilt_deg: z.number(),
+    azimuth_deg: z.number()
+});
+
+export const zDebugSystemInfo = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    timezone: z.string(),
+    peak_power_kwp: z.number(),
+    commissioned_at: z.iso.date().optional(),
+    first_data_day: z.iso.date().optional(),
+    minute_retention_years: z.int().optional(),
+    minute_cutoff: z.iso.date().optional(),
+    planes: z.array(zDebugPlane)
+});
+
+export const zDebugInverter = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    external_ref: z.string(),
+    model: z.string(),
+    peak_power_kwp: z.number(),
+    max_ac_power_w: z.number().optional(),
+    plane_id: z.uuid().optional(),
+    sort_order: z.int()
+});
+
+export const zDebugDataSource = z.object({
+    id: z.uuid(),
+    kind: z.string(),
+    name: z.string(),
+    enabled: z.boolean(),
+    poll_interval_s: z.int(),
+    last_run_at: z.iso.datetime().optional(),
+    last_success_at: z.iso.datetime().optional(),
+    last_error: z.string(),
+    state: z.record(z.string(), z.unknown()),
+    upload_at: z.iso.datetime().optional(),
+    imported_upload_at: z.iso.datetime().optional()
+});
+
+export const zDebugAlert = z.object({
+    kind: z.string(),
+    subject_key: z.string(),
+    opened_at: z.iso.datetime(),
+    last_seen_at: z.iso.datetime(),
+    details: z.record(z.string(), z.unknown())
+});
+
+export const zDebugSystem = z.object({
+    system: zDebugSystemInfo,
+    inverters: z.array(zDebugInverter),
+    data_sources: z.array(zDebugDataSource),
+    open_alerts: z.array(zDebugAlert)
+});
+
+export const zDebugRejection = z.object({
+    reason: z.string(),
+    count: z.int(),
+    sample: z.record(z.string(), z.unknown())
+});
+
+export const zDebugDay = z.object({
+    inverter_id: z.uuid(),
+    day: z.iso.date(),
+    energy_wh: z.number().optional(),
+    manual_energy_wh: z.number().optional(),
+    effective_wh: z.number().optional(),
+    pac_max_w: z.number().optional(),
+    minute_samples: z.int(),
+    minute_eday_max_wh: z.number().optional(),
+    minute_integral_wh: z.number().optional(),
+    minute_first: z.iso.datetime().optional(),
+    minute_last: z.iso.datetime().optional(),
+    rejections: z.array(zDebugRejection),
+    flags: z.array(z.string())
+});
+
+export const zDebugMonth = z.object({
+    month: z.iso.date(),
+    inverter_id: z.uuid(),
+    energy_wh: z.number(),
+    corrected: z.boolean()
+});
+
+export const zDebugDays = z.object({
+    timezone: z.string(),
+    from: z.iso.date(),
+    to: z.iso.date(),
+    days: z.array(zDebugDay),
+    months: z.array(zDebugMonth)
+});
+
+export const zDebugEvent = z.object({
+    inverter_id: z.uuid(),
+    started_at: z.iso.datetime(),
+    ended_at: z.iso.datetime().optional(),
+    status_code: z.int().optional(),
+    status_text: z.string(),
+    error_code: z.int().optional(),
+    error_text: z.string(),
+    power_limit_pct: z.int().optional()
+});
+
+export const zDebugDayRejection = z.object({
+    inverter_id: z.uuid(),
+    day: z.iso.date(),
+    reason: z.string(),
+    count: z.int(),
+    sample: z.record(z.string(), z.unknown())
+});
+
+export const zDebugEvents = z.object({
+    events: z.array(zDebugEvent),
+    rejections: z.array(zDebugDayRejection)
+});
+
 export const zAdminSystemOwner = z.object({
     user_id: z.uuid(),
     email: z.string(),
@@ -1071,6 +1192,16 @@ export const zDataSourceUpdateWritable = z.object({
 });
 
 export const zNotificationChannelsWritable = z.array(zNotificationChannel).max(5);
+
+/**
+ * First local day (inclusive).
+ */
+export const zDebugFrom = z.iso.date();
+
+/**
+ * Last local day (inclusive).
+ */
+export const zDebugTo = z.iso.date();
 
 export const zSystemId = z.uuid();
 
@@ -2008,3 +2139,40 @@ export const zUploadUserAvatarPath = z.object({
  * User
  */
 export const zUploadUserAvatarResponse = zAdminUser;
+
+export const zGetDebugSystemPath = z.object({
+    systemId: z.uuid()
+});
+
+/**
+ * System internals
+ */
+export const zGetDebugSystemResponse = zDebugSystem;
+
+export const zGetDebugDaysPath = z.object({
+    systemId: z.uuid()
+});
+
+export const zGetDebugDaysQuery = z.object({
+    from: z.iso.date(),
+    to: z.iso.date()
+});
+
+/**
+ * Days
+ */
+export const zGetDebugDaysResponse = zDebugDays;
+
+export const zGetDebugEventsPath = z.object({
+    systemId: z.uuid()
+});
+
+export const zGetDebugEventsQuery = z.object({
+    from: z.iso.date(),
+    to: z.iso.date()
+});
+
+/**
+ * Events
+ */
+export const zGetDebugEventsResponse = zDebugEvents;

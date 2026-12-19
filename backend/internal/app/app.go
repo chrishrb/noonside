@@ -241,7 +241,9 @@ func Build(d *db.DB, deps Deps) (*App, error) {
 		}),
 		security: &security{tokens: deps.Tokens, systems: m.Systems, hosted: deps.Hosted},
 	}
-	h, err := router.NewRouter(handler, d.Ping, deps.CORSAllowedOrigins, deps.SPA)
+	spa := deps.SPA
+	spa.MCP = newMCPHandler(handler, m.Identity)
+	h, err := router.NewRouter(handler, d.Ping, deps.CORSAllowedOrigins, spa)
 	if err != nil {
 		return nil, err
 	}

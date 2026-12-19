@@ -38,12 +38,8 @@ func (h *Handler) ListSystems(ctx context.Context) ([]generated.System, error) {
 }
 
 func (h *Handler) ListAdminSystems(ctx context.Context) ([]generated.AdminSystem, error) {
-	p, err := httpapi.CurrentUser(ctx)
-	if err != nil {
+	if _, err := httpapi.RequireSuperadmin(ctx); err != nil {
 		return nil, err
-	}
-	if !p.Superadmin {
-		return nil, httpapi.Forbidden("superadmin only")
 	}
 	list, err := h.systems.AdminSystems(ctx)
 	if err != nil {

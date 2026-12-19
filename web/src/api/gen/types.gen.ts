@@ -1013,6 +1013,167 @@ export type AdminSystem = {
     owners: Array<AdminSystemOwner>;
 };
 
+export type DebugSystem = {
+    system: DebugSystemInfo;
+    inverters: Array<DebugInverter>;
+    data_sources: Array<DebugDataSource>;
+    open_alerts: Array<DebugAlert>;
+};
+
+export type DebugSystemInfo = {
+    id: string;
+    name: string;
+    timezone: string;
+    peak_power_kwp: number;
+    commissioned_at?: string;
+    first_data_day?: string;
+    /**
+     * Minute data kept for the current year plus this many full years; absent keeps everything.
+     */
+    minute_retention_years?: number;
+    /**
+     * Minute data before this local day is not stored (absent without retention).
+     */
+    minute_cutoff?: string;
+    planes: Array<DebugPlane>;
+};
+
+export type DebugPlane = {
+    id: string;
+    name: string;
+    kwp: number;
+    tilt_deg: number;
+    azimuth_deg: number;
+};
+
+export type DebugInverter = {
+    id: string;
+    name: string;
+    /**
+     * The data source's id for the inverter (Solar-Log index "1", "2", …).
+     */
+    external_ref: string;
+    model: string;
+    peak_power_kwp: number;
+    max_ac_power_w?: number;
+    plane_id?: string;
+    sort_order: number;
+};
+
+export type DebugDataSource = {
+    id: string;
+    kind: string;
+    name: string;
+    enabled: boolean;
+    poll_interval_s: number;
+    last_run_at?: string;
+    last_success_at?: string;
+    last_error: string;
+    state: {
+        [key: string]: unknown;
+    };
+    upload_at?: string;
+    imported_upload_at?: string;
+};
+
+export type DebugAlert = {
+    kind: string;
+    subject_key: string;
+    opened_at: string;
+    last_seen_at: string;
+    details: {
+        [key: string]: unknown;
+    };
+};
+
+export type DebugDays = {
+    timezone: string;
+    from: string;
+    to: string;
+    days: Array<DebugDay>;
+    months: Array<DebugMonth>;
+};
+
+export type DebugDay = {
+    inverter_id: string;
+    day: string;
+    /**
+     * inverter_daily.energy_wh, the device's value (ingest keeps the larger one). Absent without a row.
+     */
+    energy_wh?: number;
+    /**
+     * Manual correction; wins over energy_wh.
+     */
+    manual_energy_wh?: number;
+    /**
+     * What the overview counts (manual, else device). Absent without a row.
+     */
+    effective_wh?: number;
+    pac_max_w?: number;
+    minute_samples: number;
+    minute_eday_max_wh?: number;
+    /**
+     * Sum of pac × interval over the day's minute samples (gaps capped at 15 min).
+     */
+    minute_integral_wh?: number;
+    minute_first?: string;
+    minute_last?: string;
+    rejections: Array<DebugRejection>;
+    /**
+     * - `no_daily`: minute data or rejections but no daily energy row
+     * - `no_data`: no row at all between the first data day and yesterday
+     * - `manual`: corrected manually
+     * - `device_gt_minute` / `minute_gt_device`: daily energy and minute eday differ by more than 5 %
+     * - `integral_mismatch`: minute eday and ∫pac dt differ by more than 15 %
+     * - `above_kwp_cap`: more than the plausibility bound per kWp
+     * - `outlier`: more than 3 × the inverter's median day in the range
+     * - `rejected`: ingest dropped values that day
+     *
+     */
+    flags: Array<string>;
+};
+
+export type DebugRejection = {
+    reason: string;
+    count: number;
+    sample: {
+        [key: string]: unknown;
+    };
+};
+
+export type DebugMonth = {
+    month: string;
+    inverter_id: string;
+    energy_wh: number;
+    corrected: boolean;
+};
+
+export type DebugEvents = {
+    events: Array<DebugEvent>;
+    rejections: Array<DebugDayRejection>;
+};
+
+export type DebugEvent = {
+    inverter_id: string;
+    started_at: string;
+    ended_at?: string;
+    status_code?: number;
+    status_text: string;
+    error_code?: number;
+    error_text: string;
+    power_limit_pct?: number;
+};
+
+export type DebugDayRejection = {
+    inverter_id: string;
+    day: string;
+    reason: string;
+    count: number;
+    sample: {
+        [key: string]: unknown;
+    };
+};
+
 export type AdminSystemOwner = {
     user_id: string;
     email: string;
@@ -1489,6 +1650,16 @@ export type DataSourceUpdateWritable = {
 };
 
 export type NotificationChannelsWritable = Array<NotificationChannel>;
+
+/**
+ * First local day (inclusive).
+ */
+export type DebugFrom = string;
+
+/**
+ * Last local day (inclusive).
+ */
+export type DebugTo = string;
 
 export type SystemId = string;
 
@@ -4395,3 +4566,111 @@ export type UploadUserAvatarResponses = {
 };
 
 export type UploadUserAvatarResponse = UploadUserAvatarResponses[keyof UploadUserAvatarResponses];
+
+export type GetDebugSystemData = {
+    body?: never;
+    path: {
+        systemId: string;
+    };
+    query?: never;
+    url: '/admin/debug/systems/{systemId}';
+};
+
+export type GetDebugSystemErrors = {
+    /**
+     * Error. Status codes: 400 invalid input, 401 missing/invalid credentials,
+     * 403 missing scope, 404 not found (also returned for systems the caller
+     * cannot see), 409 conflict, 500 internal error.
+     *
+     */
+    default: Error;
+};
+
+export type GetDebugSystemError = GetDebugSystemErrors[keyof GetDebugSystemErrors];
+
+export type GetDebugSystemResponses = {
+    /**
+     * System internals
+     */
+    200: DebugSystem;
+};
+
+export type GetDebugSystemResponse = GetDebugSystemResponses[keyof GetDebugSystemResponses];
+
+export type GetDebugDaysData = {
+    body?: never;
+    path: {
+        systemId: string;
+    };
+    query: {
+        /**
+         * First local day (inclusive).
+         */
+        from: string;
+        /**
+         * Last local day (inclusive).
+         */
+        to: string;
+    };
+    url: '/admin/debug/systems/{systemId}/days';
+};
+
+export type GetDebugDaysErrors = {
+    /**
+     * Error. Status codes: 400 invalid input, 401 missing/invalid credentials,
+     * 403 missing scope, 404 not found (also returned for systems the caller
+     * cannot see), 409 conflict, 500 internal error.
+     *
+     */
+    default: Error;
+};
+
+export type GetDebugDaysError = GetDebugDaysErrors[keyof GetDebugDaysErrors];
+
+export type GetDebugDaysResponses = {
+    /**
+     * Days
+     */
+    200: DebugDays;
+};
+
+export type GetDebugDaysResponse = GetDebugDaysResponses[keyof GetDebugDaysResponses];
+
+export type GetDebugEventsData = {
+    body?: never;
+    path: {
+        systemId: string;
+    };
+    query: {
+        /**
+         * First local day (inclusive).
+         */
+        from: string;
+        /**
+         * Last local day (inclusive).
+         */
+        to: string;
+    };
+    url: '/admin/debug/systems/{systemId}/events';
+};
+
+export type GetDebugEventsErrors = {
+    /**
+     * Error. Status codes: 400 invalid input, 401 missing/invalid credentials,
+     * 403 missing scope, 404 not found (also returned for systems the caller
+     * cannot see), 409 conflict, 500 internal error.
+     *
+     */
+    default: Error;
+};
+
+export type GetDebugEventsError = GetDebugEventsErrors[keyof GetDebugEventsErrors];
+
+export type GetDebugEventsResponses = {
+    /**
+     * Events
+     */
+    200: DebugEvents;
+};
+
+export type GetDebugEventsResponse = GetDebugEventsResponses[keyof GetDebugEventsResponses];
