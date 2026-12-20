@@ -174,21 +174,48 @@ func splitRecords(line string) []string {
 
 // ParseLines applies parse to every record of data, usually one per line.
 func ParseLines[T any](data []byte, parse func(string) (*T, error)) ([]T, error) {
+	out, _, err := parseLines(data, parse, false)
+	return out, err
+}
+
+// Skipped reports the records ParseLinesSkipping left out.
+type Skipped struct {
+	Count int
+	First error // the first record's error, with its line
+}
+
+// ParseLinesSkipping is ParseLines, but leaves out records that don't parse
+// (a Solar-Log sometimes has garbage in old records of days_hist.js) and
+// reports them. Only a read error fails it.
+func ParseLinesSkipping[T any](data []byte, parse func(string) (*T, error)) ([]T, Skipped, error) {
+	return parseLines(data, parse, true)
+}
+
+func parseLines[T any](data []byte, parse func(string) (*T, error), skip bool) ([]T, Skipped, error) {
 	var out []T
+	var skipped Skipped
 	sc := bufio.NewScanner(bytes.NewReader(data))
 	sc.Buffer(make([]byte, 64*1024), 1024*1024)
 	for n := 1; sc.Scan(); n++ {
 		for _, r := range splitRecords(sc.Text()) {
 			rec, err := parse(r)
 			if err != nil {
-				return nil, fmt.Errorf("line %d: %w", n, err)
+				err = fmt.Errorf("line %d: %w", n, err)
+				if !skip {
+					return nil, skipped, err
+				}
+				if skipped.Count == 0 {
+					skipped.First = err
+				}
+				skipped.Count++
+				continue
 			}
 			if rec != nil {
 				out = append(out, *rec)
 			}
 		}
 	}
-	return out, sc.Err()
+	return out, skipped, sc.Err()
 }
 
 var (

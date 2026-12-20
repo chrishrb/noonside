@@ -78,6 +78,26 @@ func TestParseDays(t *testing.T) {
 	assert.Equal(t, 14726.0, recs[0].EnergyWh[10])
 }
 
+func TestParseDayFileSkipsGarbageInHistory(t *testing.T) {
+	data := []byte("da[dx++]=\"11.10.24|20246;5000|14726;4000\"\n" +
+		"da[dx++]=\"10.10.24|39377;0\\\"\x9c\xb3\x8c,\xe3X|1000;100\"\n" +
+		"da[dx++]=\"09.10.24|18000;4800|13000;3900\"\n")
+
+	recs, skipped, err := parseDayFile("days_hist.js", data)
+	require.NoError(t, err)
+	require.Len(t, recs, 2)
+	assert.Equal(t, time.Date(2024, 10, 11, 0, 0, 0, 0, time.UTC), recs[0].Date)
+	assert.Equal(t, time.Date(2024, 10, 9, 0, 0, 0, 0, time.UTC), recs[1].Date)
+	assert.Equal(t, 1, skipped.Count)
+	assert.ErrorContains(t, skipped.First, "line 2")
+
+	// days.js holds the recent days: a bad record there still fails.
+	_, _, err = parseDayFile("days.js", data)
+	assert.ErrorContains(t, err, "line 2")
+	_, err = ParseLines(data, ParseDayLine)
+	assert.Error(t, err)
+}
+
 func TestDaysMatchMinuteCounter(t *testing.T) {
 	// The last eday of a minute file must equal the day total in days_hist.
 	mins, err := ParseLines(read(t, "min241011.js"), func(l string) (*MinuteRecord, error) { return ParseMinuteLine(l, berlin) })

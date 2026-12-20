@@ -63,6 +63,8 @@ var needsCurves = map[string]bool{KindClipping: true, KindFeedInCap: true}
 // dayRules judge complete past days. They wait until the sun is up: right
 // after midnight the last uploads of the day before may still be missing,
 // and nobody wants an alert about yesterday in the middle of the night.
+// Their alerts resolve without notifying the members (the webhook hook
+// still fires): the day is simply over.
 var dayRules = map[string]bool{
 	KindUnderperformance: true, KindZeroDay: true, KindLowYield: true,
 	KindClipping: true, KindFeedInCap: true, KindImplausibleData: true,

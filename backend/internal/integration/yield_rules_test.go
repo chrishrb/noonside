@@ -71,4 +71,24 @@ func TestLowYieldAlert(t *testing.T) {
 	require.Len(t, open, 1)
 	assert.Equal(t, alerting.KindLowYield, open[0].Kind)
 	assert.InDelta(t, 20, open[0].Details["percent"], 3)
+
+	// An alert about a past day resolves without a notification: once the
+	// day is fine (or over), that's no news.
+	require.NoError(t, e.Telemetry.UpsertDailyEnergy(ctx, []telemetry.DailyEnergy{{
+		InverterID: uuid.MustParse(inv["id"].(string)), Day: time.Date(y.Year(), y.Month(), y.Day(), 0, 0, 0, 0, time.UTC), EnergyWh: 200000,
+	}}))
+	require.NoError(t, engine.EvaluateSystem(ctx, *got))
+	require.NoError(t, engine.EvaluateSystem(ctx, *got))
+	open, err = e.Alerting.ListAlerts(ctx, sid, alerting.AlertFilter{OpenOnly: true, Limit: 10})
+	require.NoError(t, err)
+	assert.Empty(t, open)
+	var page obj
+	owner.do("GET", "/me/notifications", nil, 200, &page)
+	var types []string
+	for _, it := range page["items"].([]any) {
+		if n := it.(obj); n["system_id"] == sid.String() {
+			types = append(types, n["type"].(string))
+		}
+	}
+	assert.Equal(t, []string{"alert_opened"}, types)
 }

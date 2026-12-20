@@ -284,9 +284,16 @@ func (p *Poller) importDays(ctx context.Context, st storage.Storage, name string
 	if err != nil {
 		return err
 	}
-	recs, err := ParseLines(data, ParseDayLine)
+	recs, skipped, err := parseDayFile(name, data)
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
+	}
+	if skipped.Count > 0 {
+		first := skipped.First.Error()
+		if len(first) > 200 {
+			first = first[:200] + "…"
+		}
+		p.logger.Warn("skipped unreadable day records", "system_id", p.systemID, "file", name, "count", skipped.Count, "first_error", first)
 	}
 	var days []telemetry.Day
 	for _, rec := range recs {
@@ -430,3 +437,15 @@ func defaultColor(index int) string {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// parseDayFile parses days.js or days_hist.js. A Solar-Log sometimes has
+// garbage in old records of days_hist.js; those are skipped, so the rest of
+// the run (current values included) still goes through. days.js only holds
+// the recent days, so a bad record there still fails the run.
+func parseDayFile(name string, data []byte) ([]DayRecord, Skipped, error) {
+	if name == "days_hist.js" {
+		return ParseLinesSkipping(data, ParseDayLine)
+	}
+	recs, err := ParseLines(data, ParseDayLine)
+	return recs, Skipped{}, err
+}

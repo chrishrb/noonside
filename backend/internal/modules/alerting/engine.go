@@ -180,8 +180,12 @@ func (e *Engine) EvaluateSystem(ctx context.Context, sys systems.System) error {
 			return err
 		}
 		e.logger.Info("alert resolved", "system_id", sys.ID, "kind", a.Kind, "subject", a.SubjectKey)
-		if err := n.notify(ctx, a, notifications.NotificationAlertResolved); err != nil {
-			return err
+		// An alert about a past day resolves once the next day is judged:
+		// that's no news, so only live conditions tell the members.
+		if !dayRules[a.Kind] {
+			if err := n.notify(ctx, a, notifications.NotificationAlertResolved); err != nil {
+				return err
+			}
 		}
 		resolved := snap.Now
 		a.ResolvedAt = &resolved
