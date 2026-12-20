@@ -35,14 +35,14 @@ func TestCarriedOverCounter(t *testing.T) {
 	dayA := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc).AddDate(0, 0, -5)
 	dayB := dayA.AddDate(0, 0, 1)
 
-	// sample returns the 5-minute readings of a day from..to (minutes after
-	// midnight) with eday(minute) and pac.
-	samples := func(day time.Time, from, to int, eday func(min int) float64) []obj {
+	// samples returns the 5-minute readings of a day from..to (minutes after
+	// midnight) with eday(minute), producing pacW between 08:00 and 16:00.
+	samples := func(day time.Time, from, to int, pacW float64, eday func(min int) float64) []obj {
 		var out []obj
 		for min := from; min <= to; min += 5 {
 			pac := 0.0
-			if min >= 8*60 && min <= 16*60 {
-				pac = 500
+			if min >= 8*60 && min < 16*60 {
+				pac = pacW
 			}
 			out = append(out, obj{"inverter": "6", "time": day.Add(time.Duration(min) * time.Minute).Format(time.RFC3339),
 				"pac_w": pac, "eday_wh": eday(min)})
@@ -72,7 +72,7 @@ func TestCarriedOverCounter(t *testing.T) {
 	}
 
 	// Day A: a normal sunny day, 0 → 19,200 Wh.
-	push(samples(dayA, 5, 23*60+55, ramp(0, 200)))
+	push(samples(dayA, 5, 23*60+55, 2400, ramp(0, 200)))
 	assert.InDelta(t, 19200, stored(dayA), 1e-6)
 
 	// Day B: yesterday's total + 1 Wh until 08:00, then a reset and 960 Wh.
@@ -82,16 +82,38 @@ func TestCarriedOverCounter(t *testing.T) {
 		}
 		return ramp(0, 10)(min)
 	}
-	push(samples(dayB, 5, 6*60, dull)) // the night's upload alone
+	push(samples(dayB, 5, 6*60, 120, dull)) // the night's upload alone
 	assert.InDelta(t, 1, stored(dayB), 1e-6)
-	push(samples(dayB, 6*60+5, 23*60+55, dull))
+	push(samples(dayB, 6*60+5, 23*60+55, 120, dull))
 	assert.InDelta(t, 961, stored(dayB), 1e-6)
+
+	// The device's own daily total carries the counter too (Solar-Log's
+	// days.js): on a day the minute data explains, it can't raise it.
+	device.do("POST", "/systems/"+sid+"/ingest/daily", obj{"days": []obj{
+		{"inverter": "6", "date": date(dayB), "energy_wh": 19201},
+		{"inverter": "6", "date": date(dayA), "energy_wh": 19300},
+	}}, 200, nil)
+	assert.InDelta(t, 961, stored(dayB), 1e-6)
+	assert.InDelta(t, 19300, stored(dayA), 1e-6) // plain days keep the larger value
+
+	// Day C: carried over, but the power says much more than the counter
+	// (a counter that misbehaves otherwise): nothing is trusted, the larger
+	// value stays and the repair leaves it.
+	dayC := dayB.AddDate(0, 0, 1)
+	push(samples(dayC, 5, 23*60+55, 2400, func(min int) float64 {
+		if min < 8*60 {
+			return 961
+		}
+		return ramp(0, 10)(min)
+	}))
+	device.do("POST", "/systems/"+sid+"/ingest/daily", obj{"days": []obj{{"inverter": "6", "date": date(dayC), "energy_wh": 5000}}}, 200, nil)
+	assert.InDelta(t, 5000, stored(dayC), 1e-6)
 
 	// Repair: a day stored before the fix (the larger value wins on ingest).
 	_, err = e.db.Pool().Exec(ctx, `UPDATE inverter_daily SET energy_wh = 19201 WHERE inverter_id = $1 AND day = $2`, invID, date(dayB))
 	require.NoError(t, err)
 	sysID := uuid.MustParse(sid)
-	from, to := dayA.AddDate(0, 0, -1), dayB.AddDate(0, 0, 1)
+	from, to := dayA.AddDate(0, 0, -1), dayC.AddDate(0, 0, 1)
 	days, err := e.Telemetry.RepairDailyEnergy(ctx, sysID, loc, from, to, false)
 	require.NoError(t, err)
 	require.Len(t, days, 1)
@@ -103,7 +125,8 @@ func TestCarriedOverCounter(t *testing.T) {
 	_, err = e.Telemetry.RepairDailyEnergy(ctx, sysID, loc, from, to, true)
 	require.NoError(t, err)
 	assert.InDelta(t, 961, stored(dayB), 1e-6)
-	assert.InDelta(t, 19200, stored(dayA), 1e-6) // normal days stay
+	assert.InDelta(t, 19300, stored(dayA), 1e-6) // normal days stay
+	assert.InDelta(t, 5000, stored(dayC), 1e-6)  // untrusted days stay
 	days, err = e.Telemetry.RepairDailyEnergy(ctx, sysID, loc, from, to, false)
 	require.NoError(t, err)
 	assert.Empty(t, days)

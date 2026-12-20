@@ -153,9 +153,9 @@ func (m *Module) UpsertDailyEnergy(ctx context.Context, ds []DailyEnergy) error 
 		b.Queue(`
 			INSERT INTO inverter_daily (inverter_id, day, energy_wh, pac_max_w) VALUES ($1, $2, $3, $4)
 			ON CONFLICT (inverter_id, day) DO UPDATE SET
-				energy_wh = GREATEST(inverter_daily.energy_wh, EXCLUDED.energy_wh),
+				energy_wh = CASE WHEN $5 THEN EXCLUDED.energy_wh ELSE GREATEST(inverter_daily.energy_wh, EXCLUDED.energy_wh) END,
 				pac_max_w = GREATEST(inverter_daily.pac_max_w, EXCLUDED.pac_max_w)`,
-			d.InverterID, pgDate(d.Day), d.EnergyWh, d.PacMaxW)
+			d.InverterID, pgDate(d.Day), d.EnergyWh, d.PacMaxW, d.Exact)
 	}
 	return db.MapErr(m.db.Q(ctx).SendBatch(ctx, b).Close())
 }

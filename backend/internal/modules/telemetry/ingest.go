@@ -217,6 +217,9 @@ func (m *Module) Daily(ctx context.Context, systemID uuid.UUID, days []Day, opts
 			}
 			out = append(out, DailyEnergy{InverterID: inv.ID, Day: day, EnergyWh: d.EnergyWh, PacMaxW: d.PacMaxW})
 		}
+		if err := m.capDailyByCounter(ctx, sys.Loc(), sys.MinuteCutoff(m.now()), out); err != nil {
+			return fmt.Errorf("daily energy: %w", err)
+		}
 		if err := m.UpsertDailyEnergy(ctx, out); err != nil {
 			return err
 		}

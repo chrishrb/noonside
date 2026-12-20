@@ -51,6 +51,9 @@ type DailyEnergy struct {
 	Day        time.Time // date in the system's time zone, stored as midnight UTC
 	EnergyWh   float64
 	PacMaxW    *float64
+	// Exact replaces the stored energy instead of keeping the larger one
+	// (a trusted carried-over counter, see counterDay.trusted).
+	Exact bool
 }
 
 // IngestRejection counts the implausible values of one inverter, local day

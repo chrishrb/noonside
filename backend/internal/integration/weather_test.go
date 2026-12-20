@@ -164,6 +164,10 @@ func TestExpectedEnergy(t *testing.T) {
 	// Without the backfill, past days have no expectation (and no targets).
 	var month obj
 	pastDay := today.AddDate(0, 0, -20)
+	if pastDay.AddDate(0, 0, 1).Month() != pastDay.Month() {
+		// The test books this day and the next; keep both in one month.
+		pastDay = pastDay.AddDate(0, 0, -1)
+	}
 	past := pastDay.Format(time.DateOnly)
 	pastTarget := func(m obj) float64 { return m["target"].([]any)[pastDay.Day()-1].(float64) }
 	owner.do("GET", path+"/overview?period=month&date="+past, nil, 200, &month)

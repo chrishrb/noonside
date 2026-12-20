@@ -269,7 +269,7 @@ claude mcp add -s local noonside-prod -- "$PWD/backend/bin/noonside" mcp --profi
 - **Credentials:** `login` stores only the GoTrue refresh token and the current access token, in the user's config directory (`credentials-<profile>.json`, mode 0600; `NOONSIDE_CREDENTIALS` overrides the path). `mcp` refreshes and rotates them under a file lock. `login --logout` deletes them.
 - **`--auth-url`:** points at GoTrue when it isn't under `<url>/auth/v1` (locally: `--url http://127.0.0.1:8080 --auth-url http://127.0.0.1:9999`).
 
-**Daily counters:** some inverters keep yesterday's eday counter overnight (a PAC7 behind a Solar-Log did). The importer recognises this (`telemetry.CounterEnergy`). For days stored before that, `noonside energy repair --system ID` lists the days whose stored value the minute data contradicts, and `--apply` lowers them. Only days with minute data qualify (`minute_retention_years`).
+**Daily counters:** some inverters keep yesterday's eday counter overnight (a PAC7 behind a Solar-Log did). The importer recognises this (`telemetry.CounterEnergy`). When the power integral confirms the result, the minute data wins over the device's own daily total, which carries the counter too. For days stored before that, `noonside energy repair --system ID` lists the carried-over days whose stored value is higher than the counter (only where the power integral confirms the counter), and `--apply` lowers them. Only days with minute data qualify (`minute_retention_years`).
 
 The host and the token are not part of the repository, so register the server locally (`-s local`) instead of in `.mcp.json`.
 
